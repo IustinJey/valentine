@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Valentine Quest 💘</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#2a0f3b;
+      --bg3:#1b0f25;
+      --text: rgba(255,255,255,.93);
+      --muted: rgba(255,255,255,.70);
+      --stroke: rgba(255,255,255,.20);
+      --btn: rgba(255,255,255,.08);
+      --btnHover: rgba(255,255,255,.12);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(255, 90, 190, .16), transparent 55%),
+        radial-gradient(900px 600px at 80% 20%, rgba(120, 210, 255, .14), transparent 55%),
+        radial-gradient(900px 600px at 50% 90%, rgba(255, 210, 120, .10), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+      overflow:hidden;
+    }
+
+    .app{
+      height:100%;
+      padding:
+        calc(18px + env(safe-area-inset-top))
+        calc(16px + env(safe-area-inset-right))
+        calc(18px + env(safe-area-inset-bottom))
+        calc(16px + env(safe-area-inset-left));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .wrap{
+      width:min(760px, 100%);
+      text-align:center;
+      position:relative;
+      z-index:2;
+    }
+
+    h1,h2{ margin: 10px 0 8px; line-height:1.08; letter-spacing:.2px; }
+    h1{ font-family: Playfair Display, serif; font-size: clamp(28px, 6vw, 48px); }
+    h2{ font-family: Playfair Display, serif; font-size: clamp(22px, 5vw, 34px); }
+    p{ margin: 10px 0; color: var(--muted); line-height: 1.55; }
+    .muted{ color: var(--muted); }
+
+    .row{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top: 12px;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid var(--stroke);
+      background: var(--btn);
+      color: rgba(255,255,255,.92);
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      letter-spacing:.2px;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 48px;
+      min-width: 150px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+      text-shadow: 0 1px 10px rgba(0,0,0,.25);
+    }
+    .btn:hover{ background: var(--btnHover); }
+    .btn:active{ transform: scale(.98); }
+
+    .btn-primary{
+      border-color: rgba(255,255,255,.28);
+      background: linear-gradient(135deg, rgba(255,122,217,.95), rgba(246,211,101,.92));
+      color: rgba(0,0,0,.85);
+      text-shadow:none;
+    }
+    .btn-danger{
+      border-color: rgba(255,110,155,.40);
+      background: rgba(255,110,155,.16);
+    }
+    .btn-small{
+      padding: 11px 12px;
+      border-radius: 14px;
+      min-height: 42px;
+      min-width: auto;
+      font-size: 14px;
+    }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    /* Hearts background (keep) */
+    .floaters{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1; }
+    .heart{
+      position:absolute;
+      width:14px; height:14px;
+      transform: rotate(45deg);
+      opacity:.30;
+      animation: drift 10s linear infinite;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.85), rgba(255,255,255,.25));
+      border-radius: 4px;
+      filter: blur(.15px);
+    }
+    .heart:before,.heart:after{
+      content:"";
+      position:absolute;
+      width:14px; height:14px;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .heart:before{ left:-7px; top:0; }
+    .heart:after{ left:0; top:-7px; }
+    @keyframes drift{
+      from{ transform: translateY(110vh) rotate(45deg); }
+      to{ transform: translateY(-20vh) rotate(45deg); }
+    }
+
+    /* ASK area (invisible boundary) */
+    .ask-area{
+      position:relative;
+      width:min(560px, 100%);
+      height: 170px;
+      margin: 18px auto 0;
+    }
+    .ask-area .btn{
+      position:absolute;
+      width: clamp(150px, 42vw, 220px);
+    }
+    #btnYes{ left: 8%; top: 58px; }
+    #btnNo { left: 56%; top: 58px; }
+
+    .meter{
+      width:min(560px,100%);
+      margin: 14px auto 0;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      justify-content:center;
+    }
+    .meter-bar{
+      flex:1;
+      height: 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      overflow:hidden;
+      background: rgba(255,255,255,.06);
+    }
+    .meter-fill{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background: linear-gradient(90deg, rgba(120,210,255,.95), rgba(255,122,217,.95), rgba(246,211,101,.95));
+      transition: width .14s ease;
+    }
+    .meter-label{
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      white-space:nowrap;
+    }
+
+    /* Quiz */
+    .quiz-top{
+      width:min(640px, 100%);
+      margin: 10px auto 0;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+    }
+    .progress{
+      flex:1;
+      height: 9px;
+      border-radius:999px;
+      border: 1px solid rgba(255,255,255,.18);
+      overflow:hidden;
+      background: rgba(255,255,255,.06);
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(246,211,101,.95), rgba(255,122,217,.95));
+      border-radius:999px;
+      transition: width .18s ease;
+    }
+    .q-count{
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      white-space:nowrap;
+    }
+
+    /* OPTIONAL question image (hidden unless it loads) */
+    .q-media{
+      width:min(640px, 100%);
+      margin: 12px auto 0;
+      display:none;              /* shown ONLY when we have an image AND it loads */
+      justify-content:center;
+    }
+    .q-media img{
+      width:100%;
+      height:auto;
+      max-height: 240px;
+      object-fit: contain;       /* no crop */
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.04);
+      box-shadow: 0 18px 50px rgba(0,0,0,.25);
+      display:block;
+    }
+
+    .choices{
+      width:min(640px, 100%);
+      margin: 14px auto 0;
+      display:grid;
+      gap: 10px;
+    }
+    .choice-btn{
+      width:100%;
+      text-align:left;
+      padding: 14px 14px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.92);
+      font-weight: 800;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .choice-btn:hover{ background: rgba(255,255,255,.09); }
+    .choice-btn:active{ transform: scale(.99); }
+
+    /* Modal */
+    .modal{
+      position:absolute;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.42);
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.active{ display:flex; }
+    .modal-inner{
+      width:min(640px, 100%);
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,.20);
+      background: rgba(15,12,24,.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      text-align:left;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing:.2px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      margin-bottom: 10px;
+    }
+    .pill.good{ background: rgba(101,255,190,.92); border-color: rgba(101,255,190,.55); color: rgba(0,0,0,.84); }
+    .pill.bad { background: rgba(255,110,155,.18); border-color: rgba(255,110,155,.34); color: rgba(255,255,255,.92); }
+
+    /* Confetti */
+    .confetti{
+      position:absolute;
+      width: 10px; height: 14px;
+      border-radius: 4px;
+      top:-20px;
+      left: 50%;
+      opacity: .95;
+      animation: confettiFall 1200ms ease-out forwards;
+      z-index: 60;
+    }
+    @keyframes confettiFall{
+      to{
+        transform: translate(var(--dx), 120vh) rotate(var(--rot));
+        opacity: .0;
+      }
+    }
+
+    /* CERT IMAGE (no name input, just show + download) */
+    .cert-img-wrap{
+      width:min(980px, 100%);
+      margin: 14px auto 0;
+      display:flex;
+      justify-content:center;
+    }
+    .cert-img{
+      width:100%;
+      max-width: 980px;
+      height:auto;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.05);
+      display:block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="floaters" id="floaters"></div>
+
+    <div class="wrap">
+
+      <!-- INTRO -->
+      <section class="screen active" id="screenIntro">
+        <h1>Am o întrebare…</h1>
+        <p>Răspunzi, faci quiz-ul, primești certificatul. Simplu. (Mint.)</p>
+        <div class="row">
+          <button class="btn btn-primary" id="btnStart">Începe</button>
+        </div>
+      </section>
+
+      <!-- ASK -->
+      <section class="screen" id="screenAsk">
+        <h1>Vrei să fii Valentine-ul meu?</h1>
+        <p class="muted" id="askSub">Alege cu înțelepciune 🙂</p>
+
+        <div class="ask-area" id="askArea">
+          <button class="btn btn-primary" id="btnYes">DA 💘</button>
+          <button class="btn btn-danger"  id="btnNo">NU 🙃</button>
+        </div>
+
+        <div class="meter">
+          <div class="meter-bar"><div class="meter-fill" id="loveFill"></div></div>
+          <div class="meter-label" id="loveLabel">Love Meter: 0%</div>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-small" id="btnSkipToQuiz">Sari la quiz</button>
+          <button class="btn btn-small" id="btnResetNo">Reset “NU”</button>
+        </div>
+      </section>
+
+      <!-- QUIZ INTRO -->
+      <section class="screen" id="screenQuizIntro">
+        <h2>Ai zis “DA”. Bun.</h2>
+        <p>Ca să primești certificatul oficial: trebuie <b>50/100</b>. Sub asta… respins.</p>
+        <div class="row">
+          <button class="btn btn-primary" id="btnBeginQuiz">Începe quiz-ul</button>
+          <button class="btn" id="btnSkipQuiz">Sar peste (periculos)</button>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="screen" id="screenQuiz">
+        <div class="quiz-top">
+          <div class="progress"><div id="progFill"></div></div>
+          <div class="q-count" id="qCount">1/1</div>
+        </div>
+
+        <!-- IMAGE FOR QUESTION (appears only if question.image exists AND loads) -->
+        <div class="q-media" id="qMedia">
+          <img id="qImg" alt="" />
+        </div>
+
+        <h2 id="qText">Întrebare</h2>
+        <p class="muted" id="qHint"></p>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="row">
+          <button class="btn btn-small" id="btnQuit">Renunț (nu recomand)</button>
+          <button class="btn btn-small" id="btnCheat">Ajutor??</button>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section class="screen" id="screenResult">
+        <h2 id="resultTitle">Rezultat</h2>
+        <p id="resultText" class="muted">—</p>
+
+        <div class="row" id="passActions" style="display:none;">
+          <button class="btn btn-primary" id="btnGoCert">Vezi certificatul</button>
+          <button class="btn" id="btnReplay">Mai fac o dată</button>
+        </div>
+
+        <div class="row" id="failActions" style="display:none;">
+          <button class="btn btn-primary" id="btnRetry">Reîncearcă quiz-ul</button>
+          <button class="btn" id="btnBackAsk">Înapoi</button>
+        </div>
+      </section>
+
+      <!-- CERT (IMAGE) -->
+      <section class="screen" id="screenCert">
+        <h2>Certificatul tău ✅</h2>
+        <p class="muted">Cu indulgență!</p>
+
+        <div class="cert-img-wrap">
+          <img id="certImg" class="cert-img" alt="Certificat Valentine" />
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" id="btnDownloadCert">Descarcă certificatul</button>
+          <button class="btn" id="btnShare">Share (mobil)</button>
+          <button class="btn" id="btnRestartAll">Restart</button>
+        </div>
+
+        <p class="muted" style="font-size:12px;margin-top:10px;">
+    
+        </p>
+      </section>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+      <div class="modal-inner">
+        <div id="modalPill" class="pill">—</div>
+        <h2 id="modalTitle" style="margin:6px 0 6px;">—</h2>
+        <p id="modalText" class="muted" style="margin:0 0 12px;">—</p>
+        <button class="btn btn-primary" id="btnNext">Continuă</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * CERTIFICATE IMAGE SOURCE
+     ***********************/
+    const CERT_FILENAME = "certificat.png";
+    const CERT_EMBED_DATA_URI = ""; // optional data:image/png;base64,...
+
+    /***********************
+     * QUIZ DATA + IMAGES
+     *
+     * For each question:
+     * - set image: "img/q1.png" (relative path in repo) OR a full URL
+     * - if you DON'T want an image, just remove "image" or set it to "" / null
+     *
+     * IMPORTANT: If the image path is missing/invalid, it will NOT show any broken icon.
+     ***********************/
+    const REL_DAYS = 198;
+
+    const questions = [
+      { text: "1) Care e culoarea preferată a lui Iustin?", hint: "", choices: ["Roșu", "Mov", "Albastru", "Negru"], answer: 0, points: 10 },
+      { text: "2) Care e data aniversării noastre?", hint: "", image: "img/2.jpeg", choices: ["31 iulie", "31 august", "14 februarie", "1 ianuarie"], answer: 0, points: 10 },
+      { text: "3) Unde a fost primul nostru sărut?", hint: "", image: "img/3.jpeg", choices: ["În fața universității", "În fața apartamentului", "La cafenea", "Pe stradă"], answer: 0, points: 10 },
+      { text: "4) Care e filmul preferat al lui Iustin?", hint: "", image: "img/1.jpeg", choices: ["Interstellar", "Inception", "The Notebook", "Avatar"], answer: 0, points: 10 },
+      { text: "5) Câte zile suntem împreună?", hint: "", image: "img/5.jpeg", choices: ["186", String(REL_DAYS), "200", "214"], answer: 1, points: 10 },
+      { text: "6) Care e mâncarea preferată a lui Iustin?", hint: "", image: "img/4.jpeg", choices: ["Paste", "Burger", "Sushi", "Salată"], answer: 0, points: 10 },
+      { text: "7) Cine e cea mai frumoasă fată din lume?", hint: "", image: "img/3.jpeg", choices: ["Tu", "Tot tu", "Evident tu", "Răspunsurile de mai sus"], answer: 3, points: 10 },
+      { text: "8) Câte planete are Sistemul Solar (definiția actuală)?", hint: "", choices: ["7", "8", "9", "10"], answer: 1, points: 10 },
+      { text: "9) Care e viteza luminii în vid (aprox.)?", hint: "", choices: ["300.000 km/s", "150.000 km/s", "30.000 km/s", "3.000 km/s"], answer: 0, points: 10 },
+      {
+        text: "10) Boss final: De ce dispare interferența la două fante când încerci să afli pe unde a trecut particula?",
+        hint: "",
+        choices: [
+          "Pentru că particula se supără și pleacă",
+          "Pentru că lumina obosește după două fante",
+          "Pentru că obținerea informației de cale introduce decoerență și distruge superpoziția efectivă",
+          "Pentru că gravitația schimbă constant faza în mod determinist",
+          "Pentru că electronul devine “clasic” din politețe",
+          "Pentru că universul preferă răspunsuri simple"
+        ],
+        answer: 2,
+        points: 10
+      }
+    ];
+
+    /***********************
+     * STATE / ELEMENTS
+     ***********************/
+    const screens = {
+      intro: document.getElementById("screenIntro"),
+      ask: document.getElementById("screenAsk"),
+      quizIntro: document.getElementById("screenQuizIntro"),
+      quiz: document.getElementById("screenQuiz"),
+      result: document.getElementById("screenResult"),
+      cert: document.getElementById("screenCert"),
+    };
+
+    const modal = document.getElementById("modal");
+    const modalPill = document.getElementById("modalPill");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const btnNext = document.getElementById("btnNext");
+
+    const askArea = document.getElementById("askArea");
+    const btnYes = document.getElementById("btnYes");
+    const btnNo  = document.getElementById("btnNo");
+    const askSub = document.getElementById("askSub");
+    const loveFill = document.getElementById("loveFill");
+    const loveLabel = document.getElementById("loveLabel");
+
+    const qText = document.getElementById("qText");
+    const qHint = document.getElementById("qHint");
+    const choicesEl = document.getElementById("choices");
+    const progFill = document.getElementById("progFill");
+    const qCount = document.getElementById("qCount");
+
+    // Question image elements
+    const qMedia = document.getElementById("qMedia");
+    const qImg = document.getElementById("qImg");
+
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const passActions = document.getElementById("passActions");
+    const failActions = document.getElementById("failActions");
+
+    const certImg = document.getElementById("certImg");
+    const btnDownloadCert = document.getElementById("btnDownloadCert");
+
+    let qIndex = 0;
+    let score = 0;
+
+    const PASS_THRESHOLD = 50;
+    const FORCED_PASS_SCORE = 51;
+
+    /***********************
+     * Helpers
+     ***********************/
+    function showScreen(key){
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[key].classList.add("active");
+    }
+    function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+    function vib(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+
+    function openModal({good, title, text, nextLabel="Continuă"}){
+      modalPill.className = "pill " + (good ? "good" : "bad");
+      modalPill.textContent = good ? "CORECT ✅" : "GREȘIT ❌";
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+      btnNext.textContent = nextLabel;
+      modal.classList.add("active");
+    }
+    function closeModal(){ modal.classList.remove("active"); }
+
+    function makeConfetti(){
+      const root = document.querySelector(".app");
+      const count = 26;
+      for(let i=0;i<count;i++){
+        const d = document.createElement("div");
+        d.className = "confetti";
+        const hue1 = Math.floor(Math.random()*360);
+        const hue2 = (hue1 + 80 + Math.floor(Math.random()*120)) % 360;
+        d.style.background = `linear-gradient(180deg, hsla(${hue1},95%,70%,.95), hsla(${hue2},95%,65%,.95))`;
+        d.style.left = (Math.random()*100) + "vw";
+        d.style.setProperty("--dx", (Math.random()*240 - 120) + "px");
+        d.style.setProperty("--rot", (Math.random()*720 - 360) + "deg");
+        root.appendChild(d);
+        setTimeout(()=>d.remove(), 1400);
+      }
+    }
+
+    /***********************
+     * Hearts
+     ***********************/
+    (function initFloaters(){
+      const f = document.getElementById("floaters");
+      const n = 18;
+      for(let i=0;i<n;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.style.left = (Math.random()*100) + "%";
+        h.style.animationDuration = (8 + Math.random()*10) + "s";
+        h.style.animationDelay = (-Math.random()*10) + "s";
+        h.style.opacity = (0.16 + Math.random()*0.28).toFixed(2);
+        h.style.transform = `translateY(${100+Math.random()*50}vh) rotate(45deg) scale(${0.8+Math.random()*1.6})`;
+        f.appendChild(h);
+      }
+    })();
+
+    /***********************
+     * INTRO
+     ***********************/
+    document.getElementById("btnStart").addEventListener("click", ()=>{
+      showScreen("ask");
+      vib(10);
+    });
+
+    /***********************
+     * ASK: bounded “NU” (no overlap, no leaving area)
+     ***********************/
+    let noAttempts = 0;
+    let lastMoveTs = 0;
+
+    const noTexts = ["NU 🙃","NU? 😅","Ești sigură? 🤨","Hai că nu 😭","Nu mai încerca 😤","Ok stop… 🥲","NU (shy) 🙈"];
+    const dodgeLines = [
+      "Nu. Adică… NU nu funcționează.",
+      "Sistemul a refuzat această alegere.",
+      "Skill issue 😭",
+      "Universul: “apasă DA”",
+      "Ok, gata, apasă DA 😌"
+    ];
+
+    function updateLoveMeter(){
+      const pct = clamp(noAttempts * 8, 0, 100);
+      loveFill.style.width = pct + "%";
+      loveLabel.textContent = `Love Meter: ${pct}%`;
+    }
+
+    function setNoPosition(x, y){
+      btnNo.style.left = x + "px";
+      btnNo.style.top  = y + "px";
+    }
+
+    function randomSafePosition(){
+      const area = askArea.getBoundingClientRect();
+      const yesR = btnYes.getBoundingClientRect();
+      const noR  = btnNo.getBoundingClientRect();
+
+      const pad = 8;
+      const maxX = area.width - noR.width - pad;
+      const maxY = area.height - noR.height - pad;
+
+      const yesCx = (yesR.left - area.left) + yesR.width/2;
+      const yesCy = (yesR.top  - area.top)  + yesR.height/2;
+
+      for(let i=0;i<20;i++){
+        const x = pad + Math.random()*maxX;
+        const y = pad + Math.random()*maxY;
+        const noCx = x + noR.width/2;
+        const noCy = y + noR.height/2;
+        const dist = Math.hypot(noCx-yesCx, noCy-yesCy);
+        const minDist = (noR.width*0.80);
+        if(dist > minDist) return {x,y};
+      }
+      return { x: pad + Math.random()*maxX, y: pad + Math.random()*maxY };
+    }
+
+    function dodgeNo(){
+      const now = performance.now();
+      if(now - lastMoveTs < 80) return;
+      lastMoveTs = now;
+
+      noAttempts++;
+      btnNo.textContent = noTexts[Math.min(noAttempts, noTexts.length-1)];
+      askSub.textContent = dodgeLines[noAttempts % dodgeLines.length];
+      updateLoveMeter();
+      vib(12);
+
+      const pos = randomSafePosition();
+      setNoPosition(pos.x, pos.y);
+
+      if(noAttempts >= 12) btnNo.style.transform = "scale(0.86)";
+      if(noAttempts >= 16) btnNo.style.transform = "scale(0.74)";
+    }
+
+    function handlePointerMove(e){
+      const noR = btnNo.getBoundingClientRect();
+      const px = e.clientX;
+      const py = e.clientY;
+
+      const nx = noR.left + noR.width/2;
+      const ny = noR.top  + noR.height/2;
+      const dist = Math.hypot(px-nx, py-ny);
+      const triggerRadius = Math.max(48, noR.width*0.55);
+      if(dist < triggerRadius) dodgeNo();
+    }
+
+    askArea.addEventListener("pointermove", handlePointerMove);
+    btnNo.addEventListener("pointerdown", (e)=>{ e.preventDefault(); dodgeNo(); });
+    btnNo.addEventListener("touchstart", (e)=>{ e.preventDefault(); dodgeNo(); }, {passive:false});
+
+    btnNo.addEventListener("click", ()=>{
+      openModal({
+        good:false,
+        title:"Ai apăsat “NU”?!",
+        text:"Alegere invalidă detectată. 🙂",
+        nextLabel:"Ok…"
+      });
+      btnNext.onclick = ()=>closeModal();
+    });
+
+    document.getElementById("btnResetNo").addEventListener("click", ()=>{
+      noAttempts = 0;
+      btnNo.textContent = "NU 🙃";
+      btnNo.style.transform = "";
+      btnNo.style.left = "56%";
+      btnNo.style.top  = "58px";
+      askSub.textContent = "Alege cu înțelepciune 🙂";
+      updateLoveMeter();
+      vib(10);
+    });
+
+    function goToQuizIntro(){ showScreen("quizIntro"); }
+    document.getElementById("btnSkipToQuiz").addEventListener("click", goToQuizIntro);
+
+    btnYes.addEventListener("click", ()=>{
+      vib(18);
+      makeConfetti();
+      openModal({
+        good:true,
+        title:"Decizie corectă ✅",
+        text:"Perfect. Acum urmează certificarea oficială.",
+        nextLabel:"Începem"
+      });
+      btnNext.onclick = ()=>{ closeModal(); goToQuizIntro(); };
+    });
+
+    /***********************
+     * QUIZ: image handling
+     * - If q.image missing/empty => nothing shows
+     * - If q.image present but fails to load => hide it (no broken icon)
+     ***********************/
+    function setQuestionImage(src){
+      // Always start hidden + no src to avoid broken-icon flashes
+      qMedia.style.display = "none";
+      qImg.removeAttribute("src");
+      qImg.alt = "";
+
+      // If no image path provided, stop here
+      if(!src) return;
+
+      // Wire handlers BEFORE setting src
+      qImg.onload = () => { qMedia.style.display = "flex"; };
+      qImg.onerror = () => {
+        qMedia.style.display = "none";
+        qImg.removeAttribute("src");
+      };
+
+      qImg.src = src;
+      qImg.alt = "Imagine întrebare";
+    }
+
+    /***********************
+     * QUIZ
+     ***********************/
+    document.getElementById("btnBeginQuiz").addEventListener("click", startQuiz);
+    document.getElementById("btnSkipQuiz").addEventListener("click", ()=>{
+      score = PASS_THRESHOLD;
+      showResult(true, true);
+    });
+
+    function startQuiz(){
+      qIndex = 0;
+      score = 0;
+      showScreen("quiz");
+      renderQuestion();
+      vib(10);
+    }
+
+    function renderQuestion(){
+      const q = questions[qIndex];
+
+      // set image (optional)
+      setQuestionImage(q.image);
+
+      qText.textContent = q.text;
+      qHint.textContent = q.hint || "";
+      choicesEl.innerHTML = "";
+
+      const pct = Math.round((qIndex / questions.length) * 100);
+      progFill.style.width = pct + "%";
+      qCount.textContent = `${qIndex+1}/${questions.length}`;
+
+      q.choices.forEach((c, idx)=>{
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.type = "button";
+        b.textContent = c;
+        b.addEventListener("click", ()=>answer(idx));
+        choicesEl.appendChild(b);
+      });
+    }
+
+    const goodLines = [
+      "Corect. Ok… respect.",
+      "Nice. Ai ținut minte.",
+      "Corect. Îți dau +1 la aura.",
+      "Bravo. Ești pe drumul cel bun."
+    ];
+    const badLines = [
+      "Nu pot să cred că ai greșit asta 😭",
+      "Serios?! 🥲",
+      "Ok, asta doare un pic.",
+      "Ai ales… varianta greșită."
+    ];
+
+    function answer(choiceIndex){
+      const q = questions[qIndex];
+      const correct = (choiceIndex === q.answer);
+      if(correct) score += q.points;
+
+      const isFinal = (qIndex === questions.length-1);
+      let text;
+      if(isFinal && correct) text = "NU mă așteptam să nimerești asta… ok. 🧠💀";
+      else if(isFinal && !correct) text = "Aia era întrebarea de boss final. E ok. 😭";
+      else text = correct ? goodLines[qIndex % goodLines.length] : badLines[qIndex % badLines.length];
+
+      openModal({
+        good: correct,
+        title: correct ? "Corect!" : "Greșit!",
+        text,
+        nextLabel: isFinal ? "Rezultat" : "Următoarea"
+      });
+
+      btnNext.onclick = ()=>{
+        closeModal();
+        qIndex++;
+        if(qIndex >= questions.length){
+          const passed = score >= PASS_THRESHOLD;
+          showResult(passed, false);
+        }else{
+          renderQuestion();
+        }
+      };
+    }
+
+    document.getElementById("btnQuit").addEventListener("click", ()=>{
+      openModal({
+        good:false,
+        title:"Renunți?!",
+        text:"Nu recomand. Dacă renunți, sistemul te judecă. 😌",
+        nextLabel:"Ok, continui"
+      });
+      btnNext.onclick = ()=>closeModal();
+    });
+
+    document.getElementById("btnCheat").addEventListener("click", ()=>{
+      openModal({
+        good:false,
+        title:"Ajutor??",
+        text:"Ajutorul oficial: alege răspunsul corect. 😇",
+        nextLabel:"Bine…"
+      });
+      btnNext.onclick = ()=>closeModal();
+    });
+
+    /***********************
+     * RESULT (force 51/100 on pass)
+     ***********************/
+    function showResult(passed, skipped){
+      showScreen("result");
+
+      if(!passed){
+        resultTitle.textContent = "Certificat RESPINS ❌";
+        resultText.textContent = `Scor: ${score}/100. Prag: 50/100. Reîncearcă.`;
+        passActions.style.display = "none";
+        failActions.style.display = "flex";
+        vib(30);
+        return;
+      }
+
+      resultTitle.textContent = "Certificat APROBAT ✅";
+      resultText.textContent =
+        (skipped ? `Ai sărit peste quiz… dar ok. Scor oficial: ${FORCED_PASS_SCORE}/100. ` : `Scor oficial: ${FORCED_PASS_SCORE}/100. `) +
+        "Ai fost la UN punct de respingere. Fix la limită. 😌";
+
+      passActions.style.display = "flex";
+      failActions.style.display = "none";
+      makeConfetti();
+      vib(12);
+    }
+
+    document.getElementById("btnReplay").addEventListener("click", startQuiz);
+    document.getElementById("btnRetry").addEventListener("click", startQuiz);
+    document.getElementById("btnBackAsk").addEventListener("click", ()=>showScreen("ask"));
+
+    /***********************
+     * CERT SCREEN (image display + download)
+     ***********************/
+    function setCertImage(){
+      const src = (CERT_EMBED_DATA_URI && CERT_EMBED_DATA_URI.startsWith("data:image"))
+        ? CERT_EMBED_DATA_URI
+        : CERT_FILENAME;
+      certImg.src = src;
+    }
+
+    async function downloadCertificate(){
+      if(CERT_EMBED_DATA_URI && CERT_EMBED_DATA_URI.startsWith("data:image")){
+        const a = document.createElement("a");
+        a.href = CERT_EMBED_DATA_URI;
+        a.download = CERT_FILENAME;
+        a.click();
+        return;
+      }
+
+      try{
+        const res = await fetch(CERT_FILENAME, { cache: "no-store" });
+        if(!res.ok) throw new Error("fetch failed");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = CERT_FILENAME;
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(url), 1000);
+      }catch(e){
+        const a = document.createElement("a");
+        a.href = CERT_FILENAME;
+        a.download = CERT_FILENAME;
+        a.click();
+      }
+    }
+
+    function goCert(){
+      setCertImage();
+      showScreen("cert");
+      vib(10);
+    }
+
+    document.getElementById("btnGoCert").addEventListener("click", goCert);
+    btnDownloadCert.addEventListener("click", downloadCertificate);
+
+    document.getElementById("btnRestartAll").addEventListener("click", ()=>{
+      noAttempts = 0;
+      updateLoveMeter();
+      btnNo.textContent = "NU 🙃";
+      btnNo.style.transform = "";
+      btnNo.style.left = "56%";
+      btnNo.style.top  = "58px";
+      askSub.textContent = "Alege cu înțelepciune 🙂";
+      showScreen("intro");
+      vib(10);
+    });
+
+    /***********************
+     * Share (mobile)
+     ***********************/
+    document.getElementById("btnShare").addEventListener("click", async ()=>{
+      if(!navigator.share){
+        openModal({
+          good:false,
+          title:"Share indisponibil",
+          text:"Browserul nu suportă Web Share. Apasă “Descarcă certificatul” și trimite poza pe chat 😌",
+          nextLabel:"Ok"
+        });
+        btnNext.onclick = ()=>closeModal();
+        return;
+      }
+      try{
+        await navigator.share({
+          title: "Certificat Valentine",
+          text: "Uite certificatul 😌💘",
+          url: location.href
+        });
+      }catch(e){}
+    });
+
+    // init
+    updateLoveMeter();
+  </script>
+</body>
+</html>
